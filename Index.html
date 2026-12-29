@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="monetag" content="6548f5a7421e7b74ff5accf85ea9dda1"> <title>Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #121212;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .calculator {
+      width: 100%;
+      max-width: 360px;
+      background: #1e1e1e;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .display {
+      width: 100%;
+      height: 80px;
+      background: #2a2a2a;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 32px;
+      color: #fff;
+      text-align: right;
+      margin-bottom: 20px;
+      outline: none;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    button {
+      padding: 18px 0;
+      font-size: 20px;
+      font-weight: 500;
+      border: none;
+      border-radius: 12px;
+      background: #333333;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    button.operator {
+      background: #ff9500;
+      color: #fff;
+    }
+    button.operator:active {
+      background: #cc7700;
+    }
+    button.clear {
+      background: #a5a5a5;
+      color: #121212;
+      font-weight: 600;
+    }
+    button.equals {
+      background: #ff9500;
+      grid-column: span 2;
+    }
+    button.zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input id="screen" class="display" readonly value="0">
+    <div class="buttons">
+      <button class="clear" onclick="clearScreen()">AC</button>
+      <button onclick="toggleSign()">+/-</button>
+      <button onclick="press('%')">%</button>
+      <button class="operator" onclick="press('/')">÷</button>
+
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button class="operator" onclick="press('*')">×</button>
+
+      <button onclick="press('4')">4</button>
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button class="operator" onclick="press('-')">−</button>
+
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button class="operator" onclick="press('+')">+</button>
+
+      <button class="zero" onclick="press('0')">0</button>
+      <button onclick="press('.')">.</button>
+      <button class="equals" onclick="calc()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const screen = document.getElementById('screen');
+    let currentInput = '0';
+    let operator = null;
+    let previousInput = null;
+    let shouldResetScreen = false;
+
+    function updateScreen() {
+      screen.value = currentInput;
+    }
+
+    function press(value) {
+      if (shouldResetScreen && !isNaN(value)) {
+        currentInput = value;
+        shouldResetScreen = false;
+      } else if (currentInput === '0' && value !== '.') {
+        currentInput = value;
+      } else {
+        currentInput += value;
+      }
+      updateScreen();
+    }
+
+    function clearScreen() {
+      currentInput = '0';
+      operator = null;
+      previousInput = null;
+      shouldResetScreen = false;
+      updateScreen();
+    }
+
+    function toggleSign() {
+      if (currentInput !== '0') {
+        currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput;
+        updateScreen();
+      }
+    }
+
+    function calc() {
+      try {
+        const result = eval(currentInput);
+        currentInput = String(result);
+        shouldResetScreen = true;
+        updateScreen();
+      } catch {
+        currentInput = 'Error';
+        shouldResetScreen = true;
+        updateScreen();
+      }
+    }
+  </script>
+</body>
+</html>
